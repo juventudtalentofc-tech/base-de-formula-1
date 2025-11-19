@@ -1,0 +1,2720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Facturación POS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #0046d5;
+            --secondary: #c0c0c0;
+            --light: #e0e0e0;
+            --dark: #808080;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+        }
+
+        body {
+            background: var(--primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .window {
+            background: var(--secondary);
+            border: 2px solid;
+            border-color: #ffffff #808080 #808080 #ffffff;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+        }
+
+        .titlebar {
+            background: linear-gradient(90deg, #000080, #1084d0);
+            color: white;
+            padding: 8px 12px;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #808080;
+        }
+
+        .control {
+            border: 1px solid;
+            border-color: #808080 #ffffff #ffffff #808080;
+            background: white;
+            padding: 6px 8px;
+            font-size: 12px;
+            width: 100%;
+        }
+
+        .control:focus {
+            outline: 1px dotted #000080;
+        }
+
+        .button {
+            background: var(--secondary);
+            border: 2px solid;
+            border-color: #ffffff #808080 #808080 #ffffff;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            min-width: 80px;
+        }
+
+        .button:hover {
+            background: #d4d0c8;
+        }
+
+        .button:active {
+            border-color: #808080 #ffffff #ffffff #808080;
+        }
+
+        .button-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .button-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 11px;
+            color: #000080;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .group {
+            border: 1px solid #808080;
+            margin: 10px 0;
+            padding: 12px;
+            background: #f8f8f8;
+        }
+
+        .group legend {
+            font-weight: bold;
+            font-size: 11px;
+            padding: 0 5px;
+            color: #000080;
+            background: #f8f8f8;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            margin: 10px 0;
+        }
+
+        .table th {
+            background: #000080;
+            color: white;
+            padding: 6px 8px;
+            text-align: left;
+            border: 1px solid #808080;
+        }
+
+        .table td {
+            padding: 6px 8px;
+            border: 1px solid #808080;
+            background: white;
+        }
+
+        .table tr:hover td {
+            background: #f0f0f0;
+        }
+
+        .menu-bar {
+            background: var(--secondary);
+            border: 1px solid #808080;
+            padding: 6px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .menu-item {
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 11px;
+            border: 1px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: #000080;
+            color: white;
+        }
+
+        .content-area {
+            display: flex;
+            height: calc(100% - 100px);
+        }
+
+        .sidebar {
+            width: 200px;
+            background: var(--secondary);
+            border-right: 2px solid #808080;
+            padding: 15px;
+        }
+
+        .main-content {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            overflow: auto;
+        }
+
+        .section {
+            display: none;
+            height: 100%;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .toolbar {
+            background: var(--secondary);
+            border: 1px solid #808080;
+            padding: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .status-bar {
+            background: var(--secondary);
+            border-top: 2px solid #808080;
+            padding: 6px 12px;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border: 3px solid #000080;
+            padding: 20px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            color: #000080;
+            font-weight: bold;
+        }
+
+        .calculator {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--secondary);
+            border: 2px solid;
+            border-color: #ffffff #808080 #808080 #ffffff;
+            z-index: 2000;
+            width: 250px;
+        }
+
+        .calculator-display {
+            background: white;
+            border: 1px solid #808080;
+            padding: 15px;
+            text-align: right;
+            font-size: 18px;
+            margin: 10px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .calculator-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .calc-btn {
+            background: var(--secondary);
+            border: 2px solid;
+            border-color: #ffffff #808080 #808080 #ffffff;
+            padding: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .calc-btn:hover {
+            background: #d4d0c8;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 5px;
+        }
+
+        .status-success {
+            background: var(--success);
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #808080;
+            border-top: none;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+
+        .search-item {
+            padding: 8px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            font-size: 11px;
+        }
+
+        .search-item:hover {
+            background: #000080;
+            color: white;
+        }
+
+        .cart-table {
+            font-size: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            z-index: 3000;
+            display: none;
+            animation: slideIn 0.3s ease;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .toast.success {
+            background: var(--success);
+            color: white;
+        }
+
+        .toast.error {
+            background: var(--danger);
+            color: white;
+        }
+
+        .toast.warning {
+            background: var(--warning);
+            color: black;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .server-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        .server-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .server-indicator.online {
+            background: #90EE90;
+            box-shadow: 0 0 5px #90EE90;
+        }
+
+        .server-indicator.offline {
+            background: #ff6b6b;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #000080;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .button-pdf {
+            background: #d93025;
+            color: white;
+        }
+    </style>
+    <!-- Incluir jsPDF para generar PDFs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <div id="mainSystem" class="window">
+        <div class="titlebar">
+            <span>🏢 SISTEMA DE FACTURACIÓN POS v3.0</span>
+            <div>
+                <span id="userInfo" style="margin-right: 15px;">Usuario: Administrador</span>
+                <span class="server-status">
+                    <span id="serverIndicator" class="server-indicator offline"></span>
+                    <span id="serverStatusText">Verificando...</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="menu-bar">
+            <div class="menu-item active" data-section="pos">🛒 PUNTO DE VENTA</div>
+            <div class="menu-item" data-section="products">📦 PRODUCTOS</div>
+            <div class="menu-item" data-section="clients">👥 CLIENTES</div>
+            <div class="menu-item" data-section="invoices">📋 FACTURAS</div>
+            <div class="menu-item" data-section="company">🏢 EMPRESA</div>
+        </div>
+
+        <div class="content-area">
+            <div class="sidebar">
+                <div class="group">
+                    <legend>Acciones Rápidas</legend>
+                    <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 10px;">
+                        <button class="button" onclick="newSale()">🛒 Nueva Venta</button>
+                        <button class="button" onclick="showCalculator()">🧮 Calculadora</button>
+                        <button class="button" onclick="loadStats()">📊 Actualizar Stats</button>
+                    </div>
+                </div>
+
+                <div class="group">
+                    <legend>Estadísticas</legend>
+                    <div style="font-size: 11px; margin-top: 10px;">
+                        <div>📦 Productos: <span id="statProducts">0</span></div>
+                        <div>👥 Clientes: <span id="statClients">0</span></div>
+                        <div>📋 Facturas: <span id="statInvoices">0</span></div>
+                        <div>💰 Total: $<span id="statTotal">0</span></div>
+                    </div>
+                </div>
+
+                <div class="group">
+                    <legend>Estado del Sistema</legend>
+                    <div style="font-size: 10px; margin-top: 10px;">
+                        <div id="systemStatus">Iniciando...</div>
+                        <div id="lastUpdate">--:--:--</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <!-- PUNTO DE VENTA -->
+                <div id="pos" class="section active">
+                    <div class="toolbar">
+                        <button class="button button-success" onclick="newSale()">🛒 Nueva Venta</button>
+                        <button class="button" onclick="showCalculator()">🧮 Calculadora</button>
+                        <button class="button" onclick="previewInvoice()">👁️ Vista Previa</button>
+                        <button class="button button-success" onclick="completeSale()">💳 Finalizar Venta</button>
+                        <button class="button button-pdf" onclick="downloadInvoice()">📄 Descargar Factura</button>
+                        <button class="button button-danger" onclick="clearCart()">🗑️ Limpiar</button>
+                    </div>
+
+                    <div class="grid-2" style="gap: 20px; height: calc(100% - 120px);">
+                        <div style="display: flex; flex-direction: column;">
+                            <div class="group">
+                                <legend>Datos de la Venta</legend>
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label>Buscar Cliente:</label>
+                                        <div class="search-container">
+                                            <input type="text" id="clientSearch" class="control" placeholder="Cédula, NIT o nombre">
+                                            <div class="search-results" id="clientResults"></div>
+                                        </div>
+                                        <div id="clientStatus" style="margin-top: 5px; font-size: 10px; display: none;">
+                                            <span id="clientStatusText"></span>
+                                            <span id="clientStatusIcon" class="status-indicator"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Fecha:</label>
+                                        <input type="date" id="saleDate" class="control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Forma de Pago:</label>
+                                        <select id="paymentMethod" class="control">
+                                            <option value="Efectivo">Efectivo</option>
+                                            <option value="Tarjeta">Tarjeta</option>
+                                            <option value="Transferencia">Transferencia</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>N° Factura:</label>
+                                        <input type="text" id="invoiceNumber" class="control" readonly>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="group">
+                                <legend>Buscar Productos</legend>
+                                <div class="search-container">
+                                    <input type="text" id="productSearch" class="control" placeholder="Código, nombre o descripción">
+                                    <div class="search-results" id="productResults"></div>
+                                </div>
+                                
+                                <div class="grid-2" style="margin-top: 10px; gap: 10px;">
+                                    <div class="form-group">
+                                        <label>Cantidad:</label>
+                                        <input type="number" id="productQty" class="control" value="1" min="1">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Precio:</label>
+                                        <input type="number" id="productPrice" class="control" step="0.01" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>IVA %:</label>
+                                        <input type="number" id="productIva" class="control" value="19" min="0" max="100">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Total:</label>
+                                        <input type="text" id="productTotal" class="control" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Descripción:</label>
+                                    <textarea id="productDesc" class="control" placeholder="Descripción del producto" rows="2"></textarea>
+                                </div>
+                                <button class="button button-success" onclick="addToCart()" style="width: 100%;">➕ Agregar al Carrito</button>
+                            </div>
+
+                            <div class="group" style="flex: 1; display: flex; flex-direction: column;">
+                                <legend>Carrito de Compras</legend>
+                                <div style="flex: 1; overflow-y: auto;">
+                                    <table class="table cart-table">
+                                        <thead>
+                                            <tr>
+                                                <th width="60">Cant</th>
+                                                <th>Descripción</th>
+                                                <th width="80">Precio</th>
+                                                <th width="60">IVA%</th>
+                                                <th width="90">Total</th>
+                                                <th width="50"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="cartItems">
+                                            <tr>
+                                                <td colspan="6" style="text-align: center; color: #808080;">Carrito vacío</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div style="margin-top: 10px; font-size: 11px; padding: 5px; background: #e8e8e8;">
+                                    <strong>Items: <span id="cartCount">0</span> | Total: $<span id="cartTotal">0.00</span></strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column;">
+                            <div class="group">
+                                <legend>Resumen de Venta</legend>
+                                <div style="margin: 10px 0;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                        <span>Subtotal:</span>
+                                        <span>$<span id="summarySubtotal">0.00</span></span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                        <span>IVA:</span>
+                                        <span>$<span id="summaryIva">0.00</span></span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                        <span>Descuento:</span>
+                                        <span>$<span id="summaryDiscount">0.00</span></span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; font-weight: bold; border-top: 1px solid #808080; padding-top: 8px; font-size: 14px;">
+                                        <span>TOTAL:</span>
+                                        <span>$<span id="summaryTotal">0.00</span></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="group">
+                                <legend>Descuentos</legend>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 10px;">
+                                    <button class="button" onclick="applyDiscount(5)">5%</button>
+                                    <button class="button" onclick="applyDiscount(10)">10%</button>
+                                    <button class="button" onclick="applyDiscount(15)">15%</button>
+                                    <button class="button" onclick="applyDiscount(20)">20%</button>
+                                    <button class="button button-danger" onclick="clearDiscount()" style="grid-column: span 2;">Sin Descuento</button>
+                                </div>
+                            </div>
+
+                            <div class="group" style="flex: 1;">
+                                <legend>Información del Cliente</legend>
+                                <div id="clientInfo" style="font-size: 11px; color: #808080; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                    No se ha seleccionado cliente
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRODUCTOS -->
+                <div id="products" class="section">
+                    <div class="toolbar">
+                        <button class="button button-success" onclick="showProductForm()">➕ Nuevo Producto</button>
+                        <button class="button" onclick="loadProducts()">🔄 Actualizar</button>
+                    </div>
+                    <div class="group">
+                        <legend>Gestión de Productos</legend>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th>IVA</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsList">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: #808080;">Cargando productos...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CLIENTES -->
+                <div id="clients" class="section">
+                    <div class="toolbar">
+                        <button class="button button-success" onclick="showClientForm()">➕ Nuevo Cliente</button>
+                        <button class="button" onclick="loadClients()">🔄 Actualizar</button>
+                    </div>
+                    <div class="group">
+                        <legend>Gestión de Clientes</legend>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>NIT</th>
+                                    <th>Nombre</th>
+                                    <th>Dirección</th>
+                                    <th>Teléfono</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientsList">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: #808080;">Cargando clientes...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- FACTURAS -->
+                <div id="invoices" class="section">
+                    <div class="toolbar">
+                        <button class="button" onclick="loadInvoices()">🔄 Actualizar</button>
+                    </div>
+                    <div class="group">
+                        <legend>Facturas Emitidas</legend>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Número</th>
+                                    <th>Fecha</th>
+                                    <th>Cliente</th>
+                                    <th>Total</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoicesList">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: #808080;">Cargando facturas...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- EMPRESA -->
+                <div id="company" class="section">
+                    <div class="toolbar">
+                        <button class="button button-success" onclick="saveCompany()">💾 Guardar</button>
+                    </div>
+                    <div class="group">
+                        <legend>Información de la Empresa</legend>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Nombre:</label>
+                                <input type="text" id="companyName" class="control">
+                            </div>
+                            <div class="form-group">
+                                <label>NIT:</label>
+                                <input type="text" id="companyNit" class="control">
+                            </div>
+                            <div class="form-group">
+                                <label>Dirección:</label>
+                                <input type="text" id="companyAddress" class="control">
+                            </div>
+                            <div class="form-group">
+                                <label>Teléfono:</label>
+                                <input type="text" id="companyPhone" class="control">
+                            </div>
+                            <div class="form-group">
+                                <label>Email:</label>
+                                <input type="email" id="companyEmail" class="control">
+                            </div>
+                            <div class="form-group">
+                                <label>Sitio Web:</label>
+                                <input type="text" id="companyWebsite" class="control">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <span id="statusMessage">Sistema inicializando...</span>
+            <span id="statusTime">--:--:--</span>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Modal Producto -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeProductModal()">&times;</span>
+            <h3 style="color: #000080; margin-bottom: 15px;" id="productModalTitle">Nuevo Producto</h3>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Código:</label>
+                    <input type="text" id="modalProductCode" class="control">
+                </div>
+                <div class="form-group">
+                    <label>Nombre:</label>
+                    <input type="text" id="modalProductName" class="control">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Descripción:</label>
+                    <textarea id="modalProductDesc" class="control" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Categoría:</label>
+                    <input type="text" id="modalProductCategory" class="control">
+                </div>
+                <div class="form-group">
+                    <label>Precio:</label>
+                    <input type="number" id="modalProductPrice" class="control" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label>IVA %:</label>
+                    <input type="number" id="modalProductIva" class="control" value="19" min="0" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Stock:</label>
+                    <input type="number" id="modalProductStock" class="control" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Stock Mínimo:</label>
+                    <input type="number" id="modalProductMinStock" class="control" min="0">
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                <button class="button button-success" onclick="saveProduct()">💾 Guardar</button>
+                <button class="button" onclick="closeProductModal()">❌ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cliente -->
+    <div id="clientModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeClientModal()">&times;</span>
+            <h3 style="color: #000080; margin-bottom: 15px;" id="clientModalTitle">Nuevo Cliente</h3>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>NIT / Cédula:</label>
+                    <input type="text" id="modalClientNit" class="control">
+                </div>
+                <div class="form-group">
+                    <label>Nombre Completo:</label>
+                    <input type="text" id="modalClientName" class="control">
+                </div>
+                <div class="form-group">
+                    <label>Dirección:</label>
+                    <input type="text" id="modalClientAddress" class="control">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono:</label>
+                    <input type="text" id="modalClientPhone" class="control">
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="modalClientEmail" class="control">
+                </div>
+                <div class="form-group">
+                    <label>Fecha Nacimiento:</label>
+                    <input type="date" id="modalClientBirthdate" class="control">
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                <button class="button button-success" onclick="saveClient()">💾 Guardar</button>
+                <button class="button" onclick="closeClientModal()">❌ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Vista Previa -->
+    <div id="previewModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closePreview()">&times;</span>
+            <div id="previewContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal Ver Factura -->
+    <div id="viewInvoiceModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeViewInvoice()">&times;</span>
+            <div id="viewInvoiceContent"></div>
+        </div>
+    </div>
+
+    <!-- Calculadora -->
+    <div id="calculator" class="calculator">
+        <div class="titlebar">
+            Calculadora
+            <button class="button" onclick="closeCalculator()" style="padding: 2px 6px; font-size: 10px;">X</button>
+        </div>
+        <div class="calculator-display" id="calcDisplay">0</div>
+        <div class="calculator-buttons">
+            <button class="calc-btn" onclick="calcInput('7')">7</button>
+            <button class="calc-btn" onclick="calcInput('8')">8</button>
+            <button class="calc-btn" onclick="calcInput('9')">9</button>
+            <button class="calc-btn" onclick="calcOp('/')">/</button>
+            <button class="calc-btn" onclick="calcInput('4')">4</button>
+            <button class="calc-btn" onclick="calcInput('5')">5</button>
+            <button class="calc-btn" onclick="calcInput('6')">6</button>
+            <button class="calc-btn" onclick="calcOp('*')">×</button>
+            <button class="calc-btn" onclick="calcInput('1')">1</button>
+            <button class="calc-btn" onclick="calcInput('2')">2</button>
+            <button class="calc-btn" onclick="calcInput('3')">3</button>
+            <button class="calc-btn" onclick="calcOp('-')">-</button>
+            <button class="calc-btn" onclick="calcInput('0')">0</button>
+            <button class="calc-btn" onclick="calcInput('.')">.</button>
+            <button class="calc-btn" onclick="calcCalculate()">=</button>
+            <button class="calc-btn" onclick="calcOp('+')">+</button>
+            <button class="calc-btn" onclick="calcClear()" style="grid-column: span 2;">C</button>
+            <button class="calc-btn" onclick="calcBackspace()">⌫</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURACIÓN Y VARIABLES GLOBALES
+        // ============================================
+        const API_URL = 'http://localhost:3003';
+        
+        let serverOnline = false;
+        let cart = [];
+        let currentDiscount = 0;
+        let currentClient = null;
+        let clientVerified = false;
+        let editingProductId = null;
+        let editingClientId = null;
+        let companyData = null;
+        let allProducts = [];
+        let allClients = [];
+
+        // Calculadora
+        let calcValue = '0';
+        let calcCurrentOp = null;
+        let calcPreviousValue = null;
+
+        // ============================================
+        // INICIALIZACIÓN DEL SISTEMA
+        // ============================================
+        document.addEventListener('DOMContentLoaded', async function() {
+            await initializeSystem();
+        });
+
+        async function initializeSystem() {
+            console.log('🚀 Iniciando sistema...');
+            setupEventListeners();
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('saleDate').value = today;
+            
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            document.getElementById('productQty').addEventListener('input', calculateProductTotal);
+            document.getElementById('productPrice').addEventListener('input', calculateProductTotal);
+            document.getElementById('productIva').addEventListener('input', calculateProductTotal);
+            
+            await checkServerStatus();
+            
+            if (serverOnline) {
+                await Promise.all([
+                    loadProducts(),
+                    loadClients(),
+                    newSale(),
+                    loadStats()
+                ]);
+                setStatus('✅ Sistema listo');
+            } else {
+                setStatus('❌ Servidor desconectado');
+            }
+        }
+
+        function setupEventListeners() {
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    showSection(this.getAttribute('data-section'));
+                });
+            });
+            
+            document.getElementById('clientSearch').addEventListener('input', searchClients);
+            document.getElementById('productSearch').addEventListener('input', searchProducts);
+            
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.search-container')) {
+                    document.getElementById('clientResults').style.display = 'none';
+                    document.getElementById('productResults').style.display = 'none';
+                }
+            });
+        }
+
+        // ============================================
+        // GESTIÓN DE SERVIDOR Y CONEXIÓN
+        // ============================================
+        async function checkServerStatus() {
+            try {
+                setStatus('Conectando con el servidor...');
+                document.getElementById('systemStatus').textContent = 'Conectando...';
+                
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                
+                const response = await fetch(`${API_URL}/company`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                    signal: controller.signal
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (response.ok) {
+                    serverOnline = true;
+                    document.getElementById('serverIndicator').className = 'server-indicator online';
+                    document.getElementById('serverStatusText').textContent = 'Conectado';
+                    document.getElementById('systemStatus').textContent = 'Conectado ✓';
+                    setStatus('✅ Servidor conectado correctamente');
+                    showToast('✅ Servidor conectado', 'success');
+                    return true;
+                } else {
+                    throw new Error('Servidor no disponible');
+                }
+            } catch (error) {
+                serverOnline = false;
+                document.getElementById('serverIndicator').className = 'server-indicator offline';
+                document.getElementById('serverStatusText').textContent = 'Desconectado';
+                document.getElementById('systemStatus').textContent = 'Desconectado ✗';
+                setStatus('❌ ERROR: Servidor desconectado');
+                showToast('❌ Servidor desconectado. Inicie el servidor con: npm start', 'error');
+                return false;
+            }
+        }
+
+        async function fetchAPI(endpoint, options = {}) {
+            if (!serverOnline) {
+                throw new Error('Servidor desconectado');
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}${endpoint}`, {
+                    ...options,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error(`Error en ${endpoint}:`, error);
+                throw error;
+            }
+        }
+
+        // ============================================
+        // UTILIDADES Y FUNCIONES AUXILIARES
+        // ============================================
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('statusTime').textContent = timeString;
+            document.getElementById('lastUpdate').textContent = `Actualizado: ${timeString}`;
+        }
+
+        function setStatus(message) {
+            document.getElementById('statusMessage').textContent = message;
+            console.log('📊 Status:', message);
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3500);
+        }
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 2
+            }).format(value);
+        }
+
+        // ============================================
+        // NAVEGACIÓN ENTRE SECCIONES
+        // ============================================
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionName).classList.add('active');
+            
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-section') === sectionName) {
+                    item.classList.add('active');
+                }
+            });
+            
+            if (sectionName === 'products') loadProducts();
+            else if (sectionName === 'clients') loadClients();
+            else if (sectionName === 'invoices') loadInvoices();
+            else if (sectionName === 'company') loadCompany();
+            
+            setStatus(`Navegando a: ${sectionName}`);
+        }
+
+        // ============================================
+        // PUNTO DE VENTA - NUEVA VENTA
+        // ============================================
+        async function newSale() {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Iniciando nueva venta...');
+                
+                // Obtener el último número de factura
+                let nextNumber = 1;
+                try {
+                    const invoices = await fetchAPI('/invoices');
+                    if (invoices && invoices.length > 0) {
+                        const lastNumber = Math.max(...invoices.map(inv => {
+                            const num = parseInt(inv.number?.replace('FV-', '') || 0);
+                            return isNaN(num) ? 0 : num;
+                        }));
+                        nextNumber = lastNumber + 1;
+                    }
+                } catch (error) {
+                    console.log('No se pudieron cargar facturas previas, usando número 1');
+                }
+                
+                document.getElementById('invoiceNumber').value = `FV-${nextNumber.toString().padStart(6, '0')}`;
+                
+                cart = [];
+                currentDiscount = 0;
+                currentClient = null;
+                clientVerified = false;
+                
+                updateCartDisplay();
+                updateSummary();
+                clearProductForm();
+                clearClientSearch();
+                
+                setStatus('✅ Nueva venta lista');
+                showToast('✅ Nueva venta iniciada', 'success');
+            } catch (error) {
+                console.error('Error al iniciar venta:', error);
+                showToast('❌ Error al iniciar venta', 'error');
+            }
+        }
+
+        function clearProductForm() {
+            document.getElementById('productSearch').value = '';
+            document.getElementById('productDesc').value = '';
+            document.getElementById('productQty').value = '1';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productIva').value = '19';
+            document.getElementById('productTotal').value = '';
+            document.getElementById('productResults').style.display = 'none';
+        }
+
+        function clearClientSearch() {
+            document.getElementById('clientSearch').value = '';
+            document.getElementById('clientResults').style.display = 'none';
+            document.getElementById('clientStatus').style.display = 'none';
+            document.getElementById('clientInfo').innerHTML = 'No se ha seleccionado cliente';
+            currentClient = null;
+            clientVerified = false;
+        }
+
+        // ============================================
+        // BÚSQUEDA Y SELECCIÓN DE CLIENTES
+        // ============================================
+        async function searchClients() {
+            const searchTerm = document.getElementById('clientSearch').value.trim();
+            const resultsDiv = document.getElementById('clientResults');
+            
+            if (searchTerm.length < 2) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+            
+            if (!serverOnline) {
+                resultsDiv.innerHTML = '<div class="search-item" style="color: #dc3545;">⚠️ Servidor desconectado</div>';
+                resultsDiv.style.display = 'block';
+                return;
+            }
+            
+            try {
+                // Cargar clientes si no están en caché
+                if (allClients.length === 0) {
+                    allClients = await fetchAPI('/clients');
+                }
+                
+                // Filtrar clientes por NIT o nombre
+                const filtered = allClients.filter(c => {
+                    const nit = c.nit || '';
+                    const name = c.name || '';
+                    return nit.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                           name.toLowerCase().includes(searchTerm.toLowerCase());
+                });
+                
+                if (filtered.length > 0) {
+                    resultsDiv.innerHTML = filtered.map(c => `
+                        <div class="search-item" onclick="selectClient('${c.id}')">
+                            <strong>${c.nit || 'Sin NIT'}</strong> - ${c.name || 'Sin nombre'}<br>
+                            <small style="color: #666;">${c.address || 'Sin dirección'} | ${c.phone || 'Sin teléfono'}</small>
+                        </div>
+                    `).join('');
+                    resultsDiv.style.display = 'block';
+                } else {
+                    resultsDiv.innerHTML = '<div class="search-item" style="color: #808080;">❌ No se encontraron clientes</div>';
+                    resultsDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error buscando clientes:', error);
+                resultsDiv.innerHTML = '<div class="search-item" style="color: #dc3545;">❌ Error al buscar clientes</div>';
+                resultsDiv.style.display = 'block';
+            }
+        }
+
+        async function selectClient(clientId) {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Cargando cliente...');
+                
+                const client = await fetchAPI(`/clients/${clientId}`);
+                
+                if (!client) {
+                    throw new Error('Cliente no encontrado');
+                }
+                
+                document.getElementById('clientResults').style.display = 'none';
+                document.getElementById('clientSearch').value = `${client.nit || 'Sin NIT'} - ${client.name || 'Sin nombre'}`;
+                document.getElementById('clientInfo').innerHTML = `
+                    <div style="padding: 10px; text-align: left;">
+                        <strong style="color: #000080; font-size: 13px;">${client.name || 'Sin nombre'}</strong><br>
+                        <small><strong>NIT/CC:</strong> ${client.nit || 'N/A'}</small><br>
+                        <small><strong>Dirección:</strong> ${client.address || 'N/A'}</small><br>
+                        <small><strong>Teléfono:</strong> ${client.phone || 'N/A'}</small><br>
+                        <small><strong>Email:</strong> ${client.email || 'N/A'}</small>
+                    </div>
+                `;
+                
+                const statusDiv = document.getElementById('clientStatus');
+                const statusText = document.getElementById('clientStatusText');
+                const statusIcon = document.getElementById('clientStatusIcon');
+                statusDiv.style.display = 'block';
+                statusText.textContent = '✅ Cliente verificado';
+                statusIcon.className = 'status-indicator status-success';
+                
+                currentClient = client;
+                clientVerified = true;
+                
+                setStatus(`✅ Cliente seleccionado: ${client.name}`);
+                showToast(`✅ Cliente ${client.name} verificado`, 'success');
+            } catch (error) {
+                console.error('Error al cargar cliente:', error);
+                showToast('❌ Error al cargar cliente', 'error');
+                setStatus('❌ Error al cargar cliente');
+            }
+        }
+
+        // ============================================
+        // BÚSQUEDA Y SELECCIÓN DE PRODUCTOS
+        // ============================================
+        async function searchProducts() {
+            const searchTerm = document.getElementById('productSearch').value.trim();
+            const resultsDiv = document.getElementById('productResults');
+            
+            if (searchTerm.length < 2) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+            
+            if (!serverOnline) {
+                resultsDiv.innerHTML = '<div class="search-item" style="color: #dc3545;">⚠️ Servidor desconectado</div>';
+                resultsDiv.style.display = 'block';
+                return;
+            }
+            
+            try {
+                // Cargar productos si no están en caché
+                if (allProducts.length === 0) {
+                    allProducts = await fetchAPI('/products');
+                }
+                
+                // Filtrar productos por código, nombre o descripción
+                const filtered = allProducts.filter(p => {
+                    const code = p.code || '';
+                    const name = p.name || '';
+                    const description = p.description || '';
+                    return code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           description.toLowerCase().includes(searchTerm.toLowerCase());
+                });
+                
+                if (filtered.length > 0) {
+                    resultsDiv.innerHTML = filtered.map(p => `
+                        <div class="search-item" onclick="selectProduct('${p.id}')">
+                            <strong>${p.code || 'Sin código'}</strong> - ${p.name || 'Sin nombre'}<br>
+                            <small style="color: #666;">${formatCurrency(p.price || 0)} | Stock: ${p.stock || 0} | IVA: ${p.iva || 0}%</small>
+                        </div>
+                    `).join('');
+                    resultsDiv.style.display = 'block';
+                } else {
+                    resultsDiv.innerHTML = '<div class="search-item" style="color: #808080;">❌ No se encontraron productos</div>';
+                    resultsDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error buscando productos:', error);
+                resultsDiv.innerHTML = '<div class="search-item" style="color: #dc3545;">❌ Error al buscar productos</div>';
+                resultsDiv.style.display = 'block';
+            }
+        }
+
+        async function selectProduct(productId) {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Cargando producto...');
+                
+                const product = await fetchAPI(`/products/${productId}`);
+                
+                if (!product) {
+                    throw new Error('Producto no encontrado');
+                }
+                
+                if (product.stock <= 0) {
+                    showToast('⚠️ Producto sin stock disponible', 'warning');
+                }
+                
+                document.getElementById('productResults').style.display = 'none';
+                document.getElementById('productSearch').value = `${product.code || 'Sin código'} - ${product.name || 'Sin nombre'}`;
+                document.getElementById('productDesc').value = `${product.name || ''} - ${product.description || ''}`;
+                document.getElementById('productPrice').value = product.price || 0;
+                document.getElementById('productIva').value = product.iva || 19;
+                document.getElementById('productQty').value = 1;
+                document.getElementById('productQty').max = product.stock || 0;
+                
+                calculateProductTotal();
+                setStatus(`✅ Producto seleccionado: ${product.name}`);
+                showToast(`✅ Producto ${product.name} seleccionado`, 'success');
+                
+                document.getElementById('productQty').focus();
+            } catch (error) {
+                console.error('Error al cargar producto:', error);
+                showToast('❌ Error al cargar producto', 'error');
+                setStatus('❌ Error al cargar producto');
+            }
+        }
+
+        function calculateProductTotal() {
+            const quantity = parseFloat(document.getElementById('productQty').value) || 0;
+            const price = parseFloat(document.getElementById('productPrice').value) || 0;
+            const ivaPercent = parseFloat(document.getElementById('productIva').value) || 0;
+            
+            const subtotal = quantity * price;
+            const ivaAmount = subtotal * (ivaPercent / 100);
+            const total = subtotal + ivaAmount;
+            
+            document.getElementById('productTotal').value = total.toFixed(2);
+        }
+
+        // ============================================
+        // GESTIÓN DEL CARRITO DE COMPRAS
+        // ============================================
+        function addToCart() {
+            const description = document.getElementById('productDesc').value.trim();
+            const quantity = parseFloat(document.getElementById('productQty').value) || 0;
+            const price = parseFloat(document.getElementById('productPrice').value) || 0;
+            const ivaPercent = parseFloat(document.getElementById('productIva').value) || 0;
+            
+            if (!description || quantity <= 0 || price <= 0) {
+                showToast('❌ Complete todos los campos correctamente', 'error');
+                return;
+            }
+            
+            const subtotal = quantity * price;
+            const ivaAmount = subtotal * (ivaPercent / 100);
+            const total = subtotal + ivaAmount;
+            
+            const cartItem = {
+                id: Date.now(),
+                description,
+                quantity,
+                price,
+                iva: ivaPercent,
+                subtotal,
+                ivaAmount,
+                total
+            };
+            
+            cart.push(cartItem);
+            updateCartDisplay();
+            clearProductForm();
+            showToast('✅ Producto agregado al carrito', 'success');
+            setStatus(`✅ ${cart.length} productos en el carrito`);
+        }
+
+        function updateCartDisplay() {
+            const cartTable = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+            
+            if (cart.length === 0) {
+                cartTable.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #808080;">Carrito vacío</td></tr>';
+                cartCount.textContent = '0';
+                cartTotal.textContent = '0.00';
+            } else {
+                cartTable.innerHTML = cart.map(item => `
+                    <tr>
+                        <td style="text-align: center;">${item.quantity}</td>
+                        <td>${item.description}</td>
+                        <td style="text-align: right;">${formatCurrency(item.price)}</td>
+                        <td style="text-align: center;">${item.iva}%</td>
+                        <td style="text-align: right;">${formatCurrency(item.total)}</td>
+                        <td style="text-align: center;">
+                            <button class="button button-danger" onclick="removeFromCart(${item.id})" style="padding: 2px 6px; font-size: 10px;">🗑️</button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                cartCount.textContent = cart.length;
+                const total = cart.reduce((sum, item) => sum + item.total, 0);
+                cartTotal.textContent = total.toFixed(2);
+            }
+            
+            updateSummary();
+        }
+
+        function removeFromCart(itemId) {
+            const item = cart.find(i => i.id === itemId);
+            if (item) {
+                cart = cart.filter(i => i.id !== itemId);
+                updateCartDisplay();
+                showToast(`✅ ${item.description} removido del carrito`, 'warning');
+                setStatus(`Producto removido. ${cart.length} items en carrito`);
+            }
+        }
+
+        function clearCart() {
+            if (cart.length === 0) {
+                showToast('⚠️ El carrito ya está vacío', 'warning');
+                return;
+            }
+            
+            if (confirm('¿Está seguro que desea vaciar el carrito?')) {
+                cart = [];
+                updateCartDisplay();
+                showToast('✅ Carrito vaciado', 'warning');
+                setStatus('Carrito vaciado');
+            }
+        }
+
+        function updateSummary() {
+            let subtotal = 0;
+            let totalIva = 0;
+            
+            cart.forEach(item => {
+                subtotal += item.subtotal;
+                totalIva += item.ivaAmount;
+            });
+            
+            const discountAmount = subtotal * (currentDiscount / 100);
+            const total = (subtotal + totalIva) - discountAmount;
+            
+            document.getElementById('summarySubtotal').textContent = subtotal.toFixed(2);
+            document.getElementById('summaryIva').textContent = totalIva.toFixed(2);
+            document.getElementById('summaryDiscount').textContent = discountAmount.toFixed(2);
+            document.getElementById('summaryTotal').textContent = total.toFixed(2);
+        }
+
+        function applyDiscount(percent) {
+            currentDiscount = percent;
+            updateSummary();
+            showToast(`✅ Descuento del ${percent}% aplicado`, 'success');
+            setStatus(`Descuento ${percent}% aplicado`);
+        }
+
+        function clearDiscount() {
+            if (currentDiscount === 0) {
+                showToast('⚠️ No hay descuento aplicado', 'warning');
+                return;
+            }
+            currentDiscount = 0;
+            updateSummary();
+            showToast('✅ Descuento removido', 'warning');
+            setStatus('Descuento removido');
+        }
+
+        // ============================================
+        // FINALIZAR VENTA Y GENERAR FACTURA
+        // ============================================
+        async function completeSale() {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            if (!clientVerified || !currentClient) {
+                showToast('❌ Debe seleccionar y verificar un cliente', 'error');
+                return;
+            }
+            
+            if (cart.length === 0) {
+                showToast('❌ El carrito está vacío', 'error');
+                return;
+            }
+            
+            if (!confirm('¿Confirmar la venta y generar factura?')) {
+                return;
+            }
+            
+            try {
+                setStatus('Procesando venta...');
+                
+                const invoiceData = {
+                    number: document.getElementById('invoiceNumber').value,
+                    date: document.getElementById('saleDate').value,
+                    clientId: currentClient.id,
+                    clientName: currentClient.name,
+                    clientNit: currentClient.nit,
+                    clientAddress: currentClient.address || 'N/A',
+                    paymentMethod: document.getElementById('paymentMethod').value,
+                    items: cart.map(item => ({...item})),
+                    subtotal: parseFloat(document.getElementById('summarySubtotal').textContent),
+                    iva: parseFloat(document.getElementById('summaryIva').textContent),
+                    discount: currentDiscount,
+                    total: parseFloat(document.getElementById('summaryTotal').textContent),
+                    createdAt: new Date().toISOString()
+                };
+                
+                const response = await fetch(`${API_URL}/invoices`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(invoiceData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Error al guardar factura');
+                }
+                
+                showToast('✅ Venta completada correctamente', 'success');
+                setStatus('✅ Venta registrada exitosamente');
+                
+                // Generar y descargar PDF automáticamente
+                await downloadInvoice();
+                
+                // Limpiar todo después de descargar
+                await newSale();
+                await loadStats();
+                await loadInvoices();
+                
+            } catch (error) {
+                console.error('Error al completar venta:', error);
+                showToast('❌ Error al completar venta', 'error');
+                setStatus('❌ Error en el proceso de venta');
+            }
+        }
+
+        // ============================================
+        // DESCARGAR FACTURA EN PDF
+        // ============================================
+        async function downloadInvoice() {
+            if (cart.length === 0) {
+                showToast('❌ El carrito está vacío', 'error');
+                return;
+            }
+            
+            if (!clientVerified) {
+                showToast('❌ Debe verificar un cliente', 'error');
+                return;
+            }
+            
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Generando factura en PDF...');
+                
+                const company = await fetchAPI('/company');
+                
+                // Crear PDF usando jsPDF
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Configuración inicial
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                doc.text(company.name || 'EMPRESA', 105, 20, { align: 'center' });
+                
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Nit: ${company.nit || 'N/A'}`, 105, 28, { align: 'center' });
+                doc.text(`${company.address || 'N/A'}`, 105, 32, { align: 'center' });
+                doc.text(`Tel: ${company.phone || 'N/A'}`, 105, 36, { align: 'center' });
+                if (company.email) {
+                    doc.text(`Email: ${company.email}`, 105, 40, { align: 'center' });
+                }
+                
+                // Línea separadora
+                doc.setLineWidth(0.5);
+                doc.line(20, 45, 190, 45);
+                
+                // Título de factura
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text(`FACTURA DE VENTA No. ${document.getElementById('invoiceNumber').value}`, 105, 55, { align: 'center' });
+                
+                // Información de la factura
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                let yPosition = 65;
+                
+                doc.text(`Fecha: ${document.getElementById('saleDate').value}`, 20, yPosition);
+                doc.text(`Cliente: ${currentClient.name}`, 20, yPosition + 5);
+                doc.text(`NIT/CC: ${currentClient.nit}`, 20, yPosition + 10);
+                doc.text(`Dirección: ${currentClient.address || 'N/A'}`, 20, yPosition + 15);
+                doc.text(`Teléfono: ${currentClient.phone || 'N/A'}`, 20, yPosition + 20);
+                doc.text(`Forma de Pago: ${document.getElementById('paymentMethod').value}`, 20, yPosition + 25);
+                
+                // Tabla de productos
+                const tableColumn = ["Cant", "Descripción", "P. Unit", "IVA%", "Total"];
+                const tableRows = [];
+                
+                cart.forEach(item => {
+                    const itemData = [
+                        item.quantity.toString(),
+                        item.description,
+                        formatCurrency(item.price),
+                        `${item.iva}%`,
+                        formatCurrency(item.total)
+                    ];
+                    tableRows.push(itemData);
+                });
+                
+                // Agregar tabla al PDF
+                doc.autoTable({
+                    head: [tableColumn],
+                    body: tableRows,
+                    startY: yPosition + 35,
+                    theme: 'grid',
+                    headStyles: {
+                        fillColor: [0, 0, 128],
+                        textColor: 255,
+                        fontStyle: 'bold'
+                    },
+                    styles: {
+                        fontSize: 8,
+                        cellPadding: 2
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 15 },
+                        1: { cellWidth: 80 },
+                        2: { cellWidth: 25 },
+                        3: { cellWidth: 15 },
+                        4: { cellWidth: 25 }
+                    }
+                });
+                
+                // Obtener la posición final de la tabla
+                const finalY = doc.lastAutoTable.finalY + 10;
+                
+                // Totales
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'bold');
+                doc.text("RESUMEN DE FACTURA", 150, finalY);
+                
+                doc.setFont(undefined, 'normal');
+                doc.text(`Subtotal: ${formatCurrency(parseFloat(document.getElementById('summarySubtotal').textContent))}`, 150, finalY + 8);
+                doc.text(`IVA: ${formatCurrency(parseFloat(document.getElementById('summaryIva').textContent))}`, 150, finalY + 16);
+                doc.text(`Descuento (${currentDiscount}%): ${formatCurrency(parseFloat(document.getElementById('summaryDiscount').textContent))}`, 150, finalY + 24);
+                
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text(`TOTAL: ${formatCurrency(parseFloat(document.getElementById('summaryTotal').textContent))}`, 150, finalY + 36);
+                
+                // Pie de página
+                doc.setFontSize(8);
+                doc.setFont(undefined, 'normal');
+                doc.text("Software ITS CONTABLE 2.0", 105, 280, { align: 'center' });
+                doc.text(company.website || 'www.itscontable.com', 105, 284, { align: 'center' });
+                doc.text("Gracias por su compra", 105, 288, { align: 'center' });
+                
+                // Guardar PDF
+                const fileName = `factura_${document.getElementById('invoiceNumber').value.replace('FV-', '')}.pdf`;
+                doc.save(fileName);
+                
+                showToast('✅ Factura descargada correctamente', 'success');
+                setStatus('✅ Factura generada y descargada');
+                
+            } catch (error) {
+                console.error('Error al generar PDF:', error);
+                showToast('❌ Error al generar factura PDF', 'error');
+            }
+        }
+
+        // ============================================
+        // VISTA PREVIA DE FACTURA
+        // ============================================
+        async function previewInvoice() {
+            if (cart.length === 0) {
+                showToast('❌ El carrito está vacío', 'error');
+                return;
+            }
+            
+            if (!clientVerified) {
+                showToast('❌ Debe verificar un cliente', 'error');
+                return;
+            }
+            
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                const company = await fetchAPI('/company');
+                
+                const previewContent = `
+                    <div style="font-family: 'Courier New', monospace; font-size: 12px; max-width: 800px; margin: 0 auto;">
+                        <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px;">
+                            <h2 style="margin: 5px 0;">${company.name || 'EMPRESA'}</h2>
+                            <p style="margin: 2px 0;">Nit: ${company.nit || 'N/A'}</p>
+                            <p style="margin: 2px 0;">${company.address || 'N/A'}</p>
+                            <p style="margin: 2px 0;">Tel: ${company.phone || 'N/A'}</p>
+                            ${company.email ? `<p style="margin: 2px 0;">Email: ${company.email}</p>` : ''}
+                        </div>
+                        
+                        <div style="text-align: center; margin-bottom: 15px;">
+                            <h3 style="margin: 5px 0;">FACTURA DE VENTA No. ${document.getElementById('invoiceNumber').value}</h3>
+                        </div>
+                        
+                        <div style="margin-bottom: 15px; border: 1px solid #ddd; padding: 10px;">
+                            <p style="margin: 3px 0;"><strong>Fecha:</strong> ${document.getElementById('saleDate').value}</p>
+                            <p style="margin: 3px 0;"><strong>Cliente:</strong> ${currentClient.name}</p>
+                            <p style="margin: 3px 0;"><strong>NIT/CC:</strong> ${currentClient.nit}</p>
+                            <p style="margin: 3px 0;"><strong>Dirección:</strong> ${currentClient.address || 'N/A'}</p>
+                            <p style="margin: 3px 0;"><strong>Teléfono:</strong> ${currentClient.phone || 'N/A'}</p>
+                            <p style="margin: 3px 0;"><strong>Forma de Pago:</strong> ${document.getElementById('paymentMethod').value}</p>
+                        </div>
+                        
+                        <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+                            <thead>
+                                <tr style="background: #000080; color: white;">
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: center;">Cant</th>
+                                    <th style="border: 1px solid #000; padding: 8px;">Descripción</th>
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: right;">P. Unit</th>
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: center;">IVA%</th>
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: right;">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${cart.map(item => `
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 5px; text-align: center;">${item.quantity}</td>
+                                        <td style="border: 1px solid #000; padding: 5px;">${item.description}</td>
+                                        <td style="border: 1px solid #000; padding: 5px; text-align: right;">${formatCurrency(item.price)}</td>
+                                        <td style="border: 1px solid #000; padding: 5px; text-align: center;">${item.iva}%</td>
+                                        <td style="border: 1px solid #000; padding: 5px; text-align: right;">${formatCurrency(item.total)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        
+                        <div style="text-align: right; margin-top: 20px; border-top: 2px solid #000; padding-top: 10px;">
+                            <p style="margin: 5px 0;"><strong>Subtotal:</strong> ${formatCurrency(parseFloat(document.getElementById('summarySubtotal').textContent))}</p>
+                            <p style="margin: 5px 0;"><strong>IVA:</strong> ${formatCurrency(parseFloat(document.getElementById('summaryIva').textContent))}</p>
+                            <p style="margin: 5px 0;"><strong>Descuento (${currentDiscount}%):</strong> ${formatCurrency(parseFloat(document.getElementById('summaryDiscount').textContent))}</p>
+                            <p style="font-size: 16px; font-weight: bold; margin: 10px 0;"><strong>TOTAL:</strong> ${formatCurrency(parseFloat(document.getElementById('summaryTotal').textContent))}</p>
+                        </div>
+                        
+                        <div style="margin-top: 30px; text-align: center; font-size: 10px; border-top: 1px solid #ddd; padding-top: 10px;">
+                            <p style="margin: 3px 0;">Software ITS CONTABLE 2.0</p>
+                            <p style="margin: 3px 0;">${company.website || 'www.itscontable.com'}</p>
+                            <p style="margin: 3px 0;">Gracias por su compra</p>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="button button-pdf" onclick="downloadInvoice()">📄 Descargar Factura PDF</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('previewContent').innerHTML = previewContent;
+                document.getElementById('previewModal').style.display = 'flex';
+                setStatus('Vista previa generada');
+            } catch (error) {
+                console.error('Error al cargar vista previa:', error);
+                showToast('❌ Error al cargar vista previa', 'error');
+            }
+        }
+
+        function closePreview() {
+            document.getElementById('previewModal').style.display = 'none';
+        }
+
+        // ============================================
+        // GESTIÓN DE PRODUCTOS
+        // ============================================
+        async function loadProducts() {
+            const list = document.getElementById('productsList');
+            
+            if (!serverOnline) {
+                list.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #dc3545;">❌ Servidor desconectado</td></tr>';
+                return;
+            }
+            
+            try {
+                list.innerHTML = '<tr><td colspan="6" style="text-align: center;">⏳ Cargando productos...</td></tr>';
+                
+                allProducts = await fetchAPI('/products');
+                
+                if (allProducts.length === 0) {
+                    list.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #808080;">No hay productos registrados</td></tr>';
+                } else {
+                    list.innerHTML = allProducts.map(p => `
+                        <tr>
+                            <td>${p.code || 'N/A'}</td>
+                            <td>${p.name || 'N/A'}</td>
+                            <td>${formatCurrency(p.price || 0)}</td>
+                            <td style="text-align: center; ${(p.stock || 0) < (p.minStock || 0) ? 'color: red; font-weight: bold;' : ''}">${p.stock || 0}</td>
+                            <td style="text-align: center;">${p.iva || 0}%</td>
+                            <td style="text-align: center;">
+                                <button class="button" onclick="editProduct('${p.id}')" style="padding: 3px 8px; font-size: 10px;" title="Editar">✏️</button>
+                                <button class="button button-danger" onclick="deleteProduct('${p.id}')" style="padding: 3px 8px; font-size: 10px;" title="Eliminar">🗑️</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+                
+                setStatus(`✅ ${allProducts.length} productos cargados`);
+            } catch (error) {
+                console.error('Error al cargar productos:', error);
+                list.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #dc3545;">❌ Error al cargar productos</td></tr>';
+                showToast('❌ Error al cargar productos', 'error');
+            }
+        }
+
+        function showProductForm() {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            editingProductId = null;
+            document.getElementById('productModalTitle').textContent = 'Nuevo Producto';
+            document.getElementById('modalProductCode').value = '';
+            document.getElementById('modalProductName').value = '';
+            document.getElementById('modalProductDesc').value = '';
+            document.getElementById('modalProductCategory').value = '';
+            document.getElementById('modalProductPrice').value = '';
+            document.getElementById('modalProductIva').value = '19';
+            document.getElementById('modalProductStock').value = '0';
+            document.getElementById('modalProductMinStock').value = '5';
+            document.getElementById('productModal').style.display = 'flex';
+        }
+
+        async function editProduct(id) {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Cargando producto...');
+                
+                const product = await fetchAPI(`/products/${id}`);
+                
+                if (!product) {
+                    throw new Error('Producto no encontrado');
+                }
+                
+                editingProductId = id;
+                document.getElementById('productModalTitle').textContent = 'Editar Producto';
+                document.getElementById('modalProductCode').value = product.code || '';
+                document.getElementById('modalProductName').value = product.name || '';
+                document.getElementById('modalProductDesc').value = product.description || '';
+                document.getElementById('modalProductCategory').value = product.category || '';
+                document.getElementById('modalProductPrice').value = product.price || 0;
+                document.getElementById('modalProductIva').value = product.iva || 19;
+                document.getElementById('modalProductStock').value = product.stock || 0;
+                document.getElementById('modalProductMinStock').value = product.minStock || 5;
+                document.getElementById('productModal').style.display = 'flex';
+                
+                setStatus(`Editando producto: ${product.name}`);
+            } catch (error) {
+                console.error('Error al cargar producto:', error);
+                showToast('❌ Error al cargar producto', 'error');
+            }
+        }
+
+        async function saveProduct() {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            const productData = {
+                code: document.getElementById('modalProductCode').value.trim(),
+                name: document.getElementById('modalProductName').value.trim(),
+                description: document.getElementById('modalProductDesc').value.trim(),
+                category: document.getElementById('modalProductCategory').value.trim(),
+                price: parseFloat(document.getElementById('modalProductPrice').value) || 0,
+                iva: parseFloat(document.getElementById('modalProductIva').value) || 19,
+                stock: parseInt(document.getElementById('modalProductStock').value) || 0,
+                minStock: parseInt(document.getElementById('modalProductMinStock').value) || 5
+            };
+            
+            if (!productData.code || !productData.name || productData.price <= 0) {
+                showToast('❌ Complete los campos obligatorios (Código, Nombre, Precio)', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Guardando producto...');
+                
+                let response;
+                if (editingProductId) {
+                    response = await fetch(`${API_URL}/products/${editingProductId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: editingProductId, ...productData })
+                    });
+                } else {
+                    response = await fetch(`${API_URL}/products`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(productData)
+                    });
+                }
+                
+                if (!response.ok) {
+                    throw new Error('Error al guardar producto');
+                }
+                
+                showToast('✅ Producto guardado correctamente', 'success');
+                closeProductModal();
+                await loadProducts();
+                await loadStats();
+                setStatus('✅ Producto guardado');
+                
+                allProducts = [];
+            } catch (error) {
+                console.error('Error al guardar producto:', error);
+                showToast('❌ Error al guardar producto', 'error');
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            if (!confirm('¿Está seguro que desea eliminar este producto?')) {
+                return;
+            }
+            
+            try {
+                setStatus('Eliminando producto...');
+                
+                const response = await fetch(`${API_URL}/products/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Error al eliminar');
+                }
+                
+                showToast('✅ Producto eliminado correctamente', 'success');
+                await loadProducts();
+                await loadStats();
+                setStatus('✅ Producto eliminado');
+                
+                allProducts = [];
+            } catch (error) {
+                console.error('Error al eliminar producto:', error);
+                showToast('❌ Error al eliminar producto', 'error');
+            }
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').style.display = 'none';
+            editingProductId = null;
+        }
+
+        // ============================================
+        // GESTIÓN DE CLIENTES
+        // ============================================
+        async function loadClients() {
+            const list = document.getElementById('clientsList');
+            
+            if (!serverOnline) {
+                list.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #dc3545;">❌ Servidor desconectado</td></tr>';
+                return;
+            }
+            
+            try {
+                list.innerHTML = '<tr><td colspan="5" style="text-align: center;">⏳ Cargando clientes...</td></tr>';
+                
+                allClients = await fetchAPI('/clients');
+                
+                if (allClients.length === 0) {
+                    list.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #808080;">No hay clientes registrados</td></tr>';
+                } else {
+                    list.innerHTML = allClients.map(c => `
+                        <tr>
+                            <td>${c.nit || 'N/A'}</td>
+                            <td>${c.name || 'N/A'}</td>
+                            <td>${c.address || 'N/A'}</td>
+                            <td>${c.phone || 'N/A'}</td>
+                            <td style="text-align: center;">
+                                <button class="button" onclick="editClient('${c.id}')" style="padding: 3px 8px; font-size: 10px;" title="Editar">✏️</button>
+                                <button class="button button-danger" onclick="deleteClient('${c.id}')" style="padding: 3px 8px; font-size: 10px;" title="Eliminar">🗑️</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+                
+                setStatus(`✅ ${allClients.length} clientes cargados`);
+            } catch (error) {
+                console.error('Error al cargar clientes:', error);
+                list.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #dc3545;">❌ Error al cargar clientes</td></tr>';
+                showToast('❌ Error al cargar clientes', 'error');
+            }
+        }
+
+        function showClientForm() {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            editingClientId = null;
+            document.getElementById('clientModalTitle').textContent = 'Nuevo Cliente';
+            document.getElementById('modalClientNit').value = '';
+            document.getElementById('modalClientName').value = '';
+            document.getElementById('modalClientAddress').value = '';
+            document.getElementById('modalClientPhone').value = '';
+            document.getElementById('modalClientEmail').value = '';
+            document.getElementById('modalClientBirthdate').value = '';
+            document.getElementById('clientModal').style.display = 'flex';
+        }
+
+        async function editClient(id) {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Cargando cliente...');
+                
+                const client = await fetchAPI(`/clients/${id}`);
+                
+                if (!client) {
+                    throw new Error('Cliente no encontrado');
+                }
+                
+                editingClientId = id;
+                document.getElementById('clientModalTitle').textContent = 'Editar Cliente';
+                document.getElementById('modalClientNit').value = client.nit || '';
+                document.getElementById('modalClientName').value = client.name || '';
+                document.getElementById('modalClientAddress').value = client.address || '';
+                document.getElementById('modalClientPhone').value = client.phone || '';
+                document.getElementById('modalClientEmail').value = client.email || '';
+                document.getElementById('modalClientBirthdate').value = client.birthdate || '';
+                document.getElementById('clientModal').style.display = 'flex';
+                
+                setStatus(`Editando cliente: ${client.name}`);
+            } catch (error) {
+                console.error('Error al cargar cliente:', error);
+                showToast('❌ Error al cargar cliente', 'error');
+            }
+        }
+
+        async function saveClient() {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            const clientData = {
+                nit: document.getElementById('modalClientNit').value.trim(),
+                name: document.getElementById('modalClientName').value.trim(),
+                address: document.getElementById('modalClientAddress').value.trim(),
+                phone: document.getElementById('modalClientPhone').value.trim(),
+                email: document.getElementById('modalClientEmail').value.trim(),
+                birthdate: document.getElementById('modalClientBirthdate').value
+            };
+            
+            if (!clientData.nit || !clientData.name) {
+                showToast('❌ Complete los campos obligatorios (NIT/Cédula y Nombre)', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Guardando cliente...');
+                
+                let response;
+                if (editingClientId) {
+                    response = await fetch(`${API_URL}/clients/${editingClientId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: editingClientId, ...clientData })
+                    });
+                } else {
+                    response = await fetch(`${API_URL}/clients`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(clientData)
+                    });
+                }
+                
+                if (!response.ok) {
+                    throw new Error('Error al guardar cliente');
+                }
+                
+                showToast('✅ Cliente guardado correctamente', 'success');
+                closeClientModal();
+                await loadClients();
+                await loadStats();
+                setStatus('✅ Cliente guardado');
+                
+                allClients = [];
+            } catch (error) {
+                console.error('Error al guardar cliente:', error);
+                showToast('❌ Error al guardar cliente', 'error');
+            }
+        }
+
+        async function deleteClient(id) {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            if (!confirm('¿Está seguro que desea eliminar este cliente?')) {
+                return;
+            }
+            
+            try {
+                setStatus('Eliminando cliente...');
+                
+                const response = await fetch(`${API_URL}/clients/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Error al eliminar');
+                }
+                
+                showToast('✅ Cliente eliminado correctamente', 'success');
+                await loadClients();
+                await loadStats();
+                setStatus('✅ Cliente eliminado');
+                
+                allClients = [];
+            } catch (error) {
+                console.error('Error al eliminar cliente:', error);
+                showToast('❌ Error al eliminar cliente', 'error');
+            }
+        }
+
+        function closeClientModal() {
+            document.getElementById('clientModal').style.display = 'none';
+            editingClientId = null;
+        }
+
+        // ============================================
+        // GESTIÓN DE FACTURAS
+        // ============================================
+        async function loadInvoices() {
+            const list = document.getElementById('invoicesList');
+            
+            if (!serverOnline) {
+                list.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #dc3545;">❌ Servidor desconectado</td></tr>';
+                return;
+            }
+            
+            try {
+                list.innerHTML = '<tr><td colspan="5" style="text-align: center;">⏳ Cargando facturas...</td></tr>';
+                
+                const invoices = await fetchAPI('/invoices');
+                
+                if (invoices.length === 0) {
+                    list.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #808080;">No hay facturas registradas</td></tr>';
+                } else {
+                    const sortedInvoices = invoices.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                    
+                    list.innerHTML = sortedInvoices.map(inv => `
+                        <tr>
+                            <td>${inv.number}</td>
+                            <td>${inv.date}</td>
+                            <td>${inv.clientName}</td>
+                            <td style="text-align: right;">${formatCurrency(inv.total)}</td>
+                            <td style="text-align: center;">
+                                <button class="button" onclick="viewInvoiceDetail('${inv.id}')" style="padding: 3px 8px; font-size: 10px;" title="Ver detalle">👁️</button>
+                                <button class="button button-pdf" onclick="downloadInvoiceFromHistory('${inv.id}')" style="padding: 3px 8px; font-size: 10px;" title="Descargar PDF">📄</button>
+                                <button class="button button-danger" onclick="deleteInvoice('${inv.id}')" style="padding: 3px 8px; font-size: 10px;" title="Eliminar">🗑️</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+                
+                setStatus(`✅ ${invoices.length} facturas cargadas`);
+            } catch (error) {
+                console.error('Error al cargar facturas:', error);
+                list.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #dc3545;">❌ Error al cargar facturas</td></tr>';
+                showToast('❌ Error al cargar facturas', 'error');
+            }
+        }
+
+        async function viewInvoiceDetail(id) {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Cargando factura...');
+                
+                const [invoice, company] = await Promise.all([
+                    fetchAPI(`/invoices/${id}`),
+                    fetchAPI('/company')
+                ]);
+                
+                if (!invoice) {
+                    throw new Error('Factura no encontrada');
+                }
+                
+                const content = `
+                    <div style="font-family: 'Courier New', monospace; font-size: 12px; max-width: 800px; margin: 0 auto;">
+                        <div style="text-align: center; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px;">
+                            <h2 style="margin: 5px 0;">${company.name || 'EMPRESA'}</h2>
+                            <p style="margin: 2px 0;">Nit: ${company.nit || 'N/A'}</p>
+                            <p style="margin: 2px 0;">${company.address || 'N/A'}</p>
+                            <p style="margin: 2px 0;">Tel: ${company.phone || 'N/A'}</p>
+                            ${company.email ? `<p style="margin: 2px 0;">Email: ${company.email}</p>` : ''}
+                        </div>
+                        
+                        <div style="text-align: center; margin-bottom: 15px;">
+                            <h3 style="margin: 5px 0;">FACTURA DE VENTA No. ${invoice.number}</h3>
+                        </div>
+                        
+                        <div style="margin-bottom: 15px; border: 1px solid #ddd; padding: 10px;">
+                            <p style="margin: 3px 0;"><strong>Fecha:</strong> ${invoice.date}</p>
+                            <p style="margin: 3px 0;"><strong>Cliente:</strong> ${invoice.clientName}</p>
+                            <p style="margin: 3px 0;"><strong>NIT/CC:</strong> ${invoice.clientNit}</p>
+                            <p style="margin: 3px 0;"><strong>Dirección:</strong> ${invoice.clientAddress || 'N/A'}</p>
+                            <p style="margin: 3px 0;"><strong>Forma de Pago:</strong> ${invoice.paymentMethod}</p>
+                        </div>
+                        
+                        <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+                            <thead>
+                                <tr style="background: #000080; color: white;">
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: center;">Cant</th>
+                                    <th style="border: 1px solid #000; padding: 8px;">Descripción</th>
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: right;">P. Unit</th>
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: center;">IVA%</th>
+                                    <th style="border: 1px solid #000; padding: 8px; text-align: right;">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${invoice.items.map(item => `
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 5px; text-align: center;">${item.quantity}</td>
+                                        <td style="border: 1px solid #000; padding: 5px;">${item.description}</td>
+                                        <td style="border: 1px solid #000; padding: 5px; text-align: right;">${formatCurrency(item.price)}</td>
+                                        <td style="border: 1px solid #000; padding: 5px; text-align: center;">${item.iva}%</td>
+                                        <td style="border: 1px solid #000; padding: 5px; text-align: right;">${formatCurrency(item.total)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        
+                        <div style="text-align: right; margin-top: 20px; border-top: 2px solid #000; padding-top: 10px;">
+                            <p style="margin: 5px 0;"><strong>Subtotal:</strong> ${formatCurrency(invoice.subtotal)}</p>
+                            <p style="margin: 5px 0;"><strong>IVA:</strong> ${formatCurrency(invoice.iva)}</p>
+                            <p style="margin: 5px 0;"><strong>Descuento (${invoice.discount}%):</strong> ${formatCurrency(invoice.subtotal * (invoice.discount / 100))}</p>
+                            <p style="font-size: 16px; font-weight: bold; margin: 10px 0;"><strong>TOTAL:</strong> ${formatCurrency(invoice.total)}</p>
+                        </div>
+                        
+                        <div style="margin-top: 30px; text-align: center; font-size: 10px; border-top: 1px solid #ddd; padding-top: 10px;">
+                            <p style="margin: 3px 0;">Software ITS CONTABLE 2.0</p>
+                            <p style="margin: 3px 0;">${company.website || 'www.itscontable.com'}</p>
+                            <p style="margin: 3px 0;">Gracias por su compra</p>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="button button-pdf" onclick="downloadInvoiceFromHistory('${invoice.id}')">📄 Descargar Factura PDF</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('viewInvoiceContent').innerHTML = content;
+                document.getElementById('viewInvoiceModal').style.display = 'flex';
+                setStatus('Factura cargada');
+            } catch (error) {
+                console.error('Error al cargar factura:', error);
+                showToast('❌ Error al cargar factura', 'error');
+            }
+        }
+
+        function closeViewInvoice() {
+            document.getElementById('viewInvoiceModal').style.display = 'none';
+        }
+
+        async function downloadInvoiceFromHistory(invoiceId) {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Generando factura en PDF...');
+                
+                const [invoice, company] = await Promise.all([
+                    fetchAPI(`/invoices/${invoiceId}`),
+                    fetchAPI('/company')
+                ]);
+                
+                if (!invoice) {
+                    throw new Error('Factura no encontrada');
+                }
+                
+                // Crear PDF usando jsPDF
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Configuración inicial
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                doc.text(company.name || 'EMPRESA', 105, 20, { align: 'center' });
+                
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Nit: ${company.nit || 'N/A'}`, 105, 28, { align: 'center' });
+                doc.text(`${company.address || 'N/A'}`, 105, 32, { align: 'center' });
+                doc.text(`Tel: ${company.phone || 'N/A'}`, 105, 36, { align: 'center' });
+                if (company.email) {
+                    doc.text(`Email: ${company.email}`, 105, 40, { align: 'center' });
+                }
+                
+                // Línea separadora
+                doc.setLineWidth(0.5);
+                doc.line(20, 45, 190, 45);
+                
+                // Título de factura
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text(`FACTURA DE VENTA No. ${invoice.number}`, 105, 55, { align: 'center' });
+                
+                // Información de la factura
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                let yPosition = 65;
+                
+                doc.text(`Fecha: ${invoice.date}`, 20, yPosition);
+                doc.text(`Cliente: ${invoice.clientName}`, 20, yPosition + 5);
+                doc.text(`NIT/CC: ${invoice.clientNit}`, 20, yPosition + 10);
+                doc.text(`Dirección: ${invoice.clientAddress || 'N/A'}`, 20, yPosition + 15);
+                doc.text(`Forma de Pago: ${invoice.paymentMethod}`, 20, yPosition + 20);
+                
+                // Tabla de productos
+                const tableColumn = ["Cant", "Descripción", "P. Unit", "IVA%", "Total"];
+                const tableRows = [];
+                
+                invoice.items.forEach(item => {
+                    const itemData = [
+                        item.quantity.toString(),
+                        item.description,
+                        formatCurrency(item.price),
+                        `${item.iva}%`,
+                        formatCurrency(item.total)
+                    ];
+                    tableRows.push(itemData);
+                });
+                
+                // Agregar tabla al PDF
+                doc.autoTable({
+                    head: [tableColumn],
+                    body: tableRows,
+                    startY: yPosition + 30,
+                    theme: 'grid',
+                    headStyles: {
+                        fillColor: [0, 0, 128],
+                        textColor: 255,
+                        fontStyle: 'bold'
+                    },
+                    styles: {
+                        fontSize: 8,
+                        cellPadding: 2
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 15 },
+                        1: { cellWidth: 80 },
+                        2: { cellWidth: 25 },
+                        3: { cellWidth: 15 },
+                        4: { cellWidth: 25 }
+                    }
+                });
+                
+                // Obtener la posición final de la tabla
+                const finalY = doc.lastAutoTable.finalY + 10;
+                
+                // Totales
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'bold');
+                doc.text("RESUMEN DE FACTURA", 150, finalY);
+                
+                doc.setFont(undefined, 'normal');
+                doc.text(`Subtotal: ${formatCurrency(invoice.subtotal)}`, 150, finalY + 8);
+                doc.text(`IVA: ${formatCurrency(invoice.iva)}`, 150, finalY + 16);
+                doc.text(`Descuento (${invoice.discount}%): ${formatCurrency(invoice.subtotal * (invoice.discount / 100))}`, 150, finalY + 24);
+                
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text(`TOTAL: ${formatCurrency(invoice.total)}`, 150, finalY + 36);
+                
+                // Pie de página
+                doc.setFontSize(8);
+                doc.setFont(undefined, 'normal');
+                doc.text("Software ITS CONTABLE 2.0", 105, 280, { align: 'center' });
+                doc.text(company.website || 'www.itscontable.com', 105, 284, { align: 'center' });
+                doc.text("Gracias por su compra", 105, 288, { align: 'center' });
+                
+                // Guardar PDF
+                const fileName = `factura_${invoice.number.replace('FV-', '')}.pdf`;
+                doc.save(fileName);
+                
+                showToast('✅ Factura descargada correctamente', 'success');
+                setStatus('✅ Factura generada y descargada');
+                
+            } catch (error) {
+                console.error('Error al generar PDF:', error);
+                showToast('❌ Error al generar factura PDF', 'error');
+            }
+        }
+
+        async function deleteInvoice(id) {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            if (!confirm('¿Está seguro que desea eliminar esta factura?')) {
+                return;
+            }
+            
+            try {
+                setStatus('Eliminando factura...');
+                
+                const response = await fetch(`${API_URL}/invoices/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Error al eliminar');
+                }
+                
+                showToast('✅ Factura eliminada correctamente', 'success');
+                await loadInvoices();
+                await loadStats();
+                setStatus('✅ Factura eliminada');
+            } catch (error) {
+                console.error('Error al eliminar factura:', error);
+                showToast('❌ Error al eliminar factura', 'error');
+            }
+        }
+
+        // ============================================
+        // GESTIÓN DE EMPRESA
+        // ============================================
+        async function loadCompany() {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Cargando información de empresa...');
+                
+                const company = await fetchAPI('/company');
+                
+                document.getElementById('companyName').value = company.name || '';
+                document.getElementById('companyNit').value = company.nit || '';
+                document.getElementById('companyAddress').value = company.address || '';
+                document.getElementById('companyPhone').value = company.phone || '';
+                document.getElementById('companyEmail').value = company.email || '';
+                document.getElementById('companyWebsite').value = company.website || '';
+                
+                setStatus('✅ Información de empresa cargada');
+            } catch (error) {
+                console.error('Error al cargar empresa:', error);
+                showToast('❌ Error al cargar información de empresa', 'error');
+            }
+        }
+
+        async function saveCompany() {
+            if (!serverOnline) {
+                showToast('❌ Servidor desconectado', 'error');
+                return;
+            }
+            
+            try {
+                setStatus('Guardando información de empresa...');
+                
+                const companyData = {
+                    id: 1,
+                    name: document.getElementById('companyName').value.trim(),
+                    nit: document.getElementById('companyNit').value.trim(),
+                    address: document.getElementById('companyAddress').value.trim(),
+                    phone: document.getElementById('companyPhone').value.trim(),
+                    email: document.getElementById('companyEmail').value.trim(),
+                    website: document.getElementById('companyWebsite').value.trim()
+                };
+                
+                const response = await fetch(`${API_URL}/company`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(companyData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Error al guardar empresa');
+                }
+                
+                showToast('✅ Información de empresa guardada correctamente', 'success');
+                setStatus('✅ Información de empresa actualizada');
+            } catch (error) {
+                console.error('Error al guardar empresa:', error);
+                showToast('❌ Error al guardar información de empresa', 'error');
+            }
+        }
+
+        // ============================================
+        // ESTADÍSTICAS DEL SISTEMA
+        // ============================================
+        async function loadStats() {
+            if (!serverOnline) {
+                document.getElementById('statProducts').textContent = '0';
+                document.getElementById('statClients').textContent = '0';
+                document.getElementById('statInvoices').textContent = '0';
+                document.getElementById('statTotal').textContent = '0';
+                return;
+            }
+            
+            try {
+                const [products, clients, invoices] = await Promise.all([
+                    fetchAPI('/products'),
+                    fetchAPI('/clients'),
+                    fetchAPI('/invoices')
+                ]);
+                
+                const totalSales = invoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
+                
+                document.getElementById('statProducts').textContent = products.length;
+                document.getElementById('statClients').textContent = clients.length;
+                document.getElementById('statInvoices').textContent = invoices.length;
+                document.getElementById('statTotal').textContent = totalSales.toLocaleString('es-CO', { minimumFractionDigits: 2 });
+                
+                console.log('📊 Estadísticas actualizadas:', {
+                    productos: products.length,
+                    clientes: clients.length,
+                    facturas: invoices.length,
+                    total: totalSales
+                });
+            } catch (error) {
+                console.error('Error cargando estadísticas:', error);
+            }
+        }
+
+        // ============================================
+        // CALCULADORA
+        // ============================================
+        function showCalculator() {
+            document.getElementById('calculator').style.display = 'block';
+            calcClear();
+        }
+
+        function closeCalculator() {
+            document.getElementById('calculator').style.display = 'none';
+        }
+
+        function calcInput(value) {
+            if (calcValue === '0' || calcValue === 'Error') {
+                calcValue = value;
+            } else {
+                calcValue += value;
+            }
+            document.getElementById('calcDisplay').textContent = calcValue;
+        }
+
+        function calcOp(op) {
+            if (calcValue === 'Error') {
+                calcClear();
+                return;
+            }
+            calcPreviousValue = calcValue;
+            calcValue = '0';
+            calcCurrentOp = op;
+        }
+
+        function calcCalculate() {
+            if (calcPreviousValue && calcCurrentOp) {
+                let result;
+                const prev = parseFloat(calcPreviousValue);
+                const current = parseFloat(calcValue);
+                
+                switch (calcCurrentOp) {
+                    case '+':
+                        result = prev + current;
+                        break;
+                    case '-':
+                        result = prev - current;
+                        break;
+                    case '*':
+                        result = prev * current;
+                        break;
+                    case '/':
+                        result = current !== 0 ? prev / current : 'Error';
+                        break;
+                    default:
+                        result = 'Error';
+                }
+                
+                calcValue = result.toString();
+                calcPreviousValue = null;
+                calcCurrentOp = null;
+                document.getElementById('calcDisplay').textContent = calcValue;
+            }
+        }
+
+        function calcClear() {
+            calcValue = '0';
+            calcPreviousValue = null;
+            calcCurrentOp = null;
+            document.getElementById('calcDisplay').textContent = calcValue;
+        }
+
+        function calcBackspace() {
+            if (calcValue === 'Error') {
+                calcClear();
+                return;
+            }
+            if (calcValue.length > 1) {
+                calcValue = calcValue.slice(0, -1);
+            } else {
+                calcValue = '0';
+            }
+            document.getElementById('calcDisplay').textContent = calcValue;
+        }
+
+        // ============================================
+        // MANEJO DE ERRORES GLOBALES
+        // ============================================
+        window.addEventListener('error', function(e) {
+            console.error('Error global:', e.error);
+            showToast('❌ Ha ocurrido un error en el sistema', 'error');
+        });
+
+        window.addEventListener('unhandledrejection', function(e) {
+            console.error('Promise rechazada:', e.reason);
+            if (e.reason && e.reason.message && e.reason.message.includes('Failed to fetch')) {
+                showToast('❌ Error de conexión con el servidor', 'error');
+                serverOnline = false;
+                document.getElementById('serverIndicator').className = 'server-indicator offline';
+                document.getElementById('serverStatusText').textContent = 'Desconectado';
+            }
+        });
+
+        // ============================================
+        // ATAJOS DE TECLADO
+        // ============================================
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + N = Nueva venta
+            if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                e.preventDefault();
+                newSale();
+            }
+            
+            // Ctrl/Cmd + S = Guardar (según contexto)
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                const activeSection = document.querySelector('.section.active').id;
+                if (activeSection === 'company') {
+                    saveCompany();
+                }
+            }
+            
+            // F2 = Búsqueda de productos
+            if (e.key === 'F2') {
+                e.preventDefault();
+                document.getElementById('productSearch').focus();
+            }
+            
+            // F3 = Búsqueda de clientes
+            if (e.key === 'F3') {
+                e.preventDefault();
+                document.getElementById('clientSearch').focus();
+            }
+            
+            // F9 = Finalizar venta
+            if (e.key === 'F9') {
+                e.preventDefault();
+                completeSale();
+            }
+            
+            // Escape = Cerrar modales
+            if (e.key === 'Escape') {
+                closeProductModal();
+                closeClientModal();
+                closePreview();
+                closeViewInvoice();
+                closeCalculator();
+            }
+        });
+
+        // ============================================
+        // LOGS Y DEBUG
+        // ============================================
+        console.log('%c🏢 SISTEMA POS v3.0 INICIADO', 'color: #0046d5; font-size: 16px; font-weight: bold;');
+        console.log('%c✅ Sistema optimizado para conexión con base de datos', 'color: #28a745; font-size: 12px;');
+        console.log('%c🔧 Atajos: Ctrl+N (Nueva venta) | F2 (Productos) | F3 (Clientes) | F9 (Finalizar)', 'color: #666; font-size: 10px;');
+    </script>
+</body>
+</html>

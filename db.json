@@ -1,0 +1,177 @@
+{
+  "company": {
+    "id": 1,
+    "name": "ITECSOFT S.A.S.",
+    "nit": "12345678-9",
+    "address": "Calle 33 # 28-73",
+    "phone": "6455858",
+    "email": "info@itecsoft.com",
+    "website": "www.itecsoft.com"
+  },
+  "users": [
+    {
+      "id": "1",
+      "username": "admin",
+      "password": "admin123",
+      "fullName": "Administrador Principal",
+      "role": "admin",
+      "createdAt": "2024-01-01"
+    }
+  ],
+  "clients": [
+    {
+      "id": "2",
+      "name": "ESTEVEZ CLAUDIA",
+      "nit": "529688695",
+      "address": "CRA 18 79 A-42",
+      "phone": "54847050",
+      "email": "",
+      "birthdate": ""
+    },
+    {
+      "id": "3",
+      "name": "CARLOS ANDRES GOMEZ",
+      "nit": "123456789",
+      "address": "CALLE 100 # 15-20",
+      "phone": "3101234567",
+      "email": "carlos.gomez@email.com",
+      "birthdate": "1985-03-15"
+    },
+    {
+      "id": "96d2",
+      "nit": "1030692746",
+      "name": "Allix Dallane Gallo Macias",
+      "address": "Car 11a sur #47b-46",
+      "phone": "3125409039",
+      "email": "alixdallane19@gmail.com",
+      "birthdate": "2025-11-11"
+    },
+    {
+      "id": "e724",
+      "nit": "877888888",
+      "name": "junior",
+      "address": "car 8 sur 456 b 3",
+      "phone": "234657456",
+      "email": "junior45@gmail.com",
+      "birthdate": "2025-11-05"
+    }
+  ],
+  "products": [
+    {
+      "id": "1",
+      "code": "ART-001",
+      "name": "ARTÍCULO DE PRUEBA LITROS",
+      "description": "Artículo de prueba para demostración del sistema",
+      "category": "Pruebas",
+      "price": 5000,
+      "iva": 0,
+      "stock": 100,
+      "minStock": 10
+    },
+    {
+      "id": "2",
+      "code": "LAP-001",
+      "name": "Laptop Gamer",
+      "description": "Laptop Gamer RTX 4060, 16GB RAM, 512GB SSD",
+      "category": "Tecnología",
+      "price": 2500000,
+      "iva": 19,
+      "stock": 10,
+      "minStock": 2
+    },
+    {
+      "id": "3",
+      "code": "MON-001",
+      "name": "Monitor 24\"",
+      "description": "Monitor LED 24 pulgadas Full HD, HDMI, VGA",
+      "category": "Tecnología",
+      "price": 450000,
+      "iva": 19,
+      "stock": 15,
+      "minStock": 3
+    }
+  ],
+  "invoices": [
+    {
+      "id": "b23f",
+      "number": "FV-000001",
+      "date": "2025-11-04",
+      "clientId": "96d2",
+      "clientName": "Allix Dallane Gallo Macias",
+      "clientNit": "1030692746",
+      "clientAddress": "Car 11a sur #47b-46",
+      "paymentMethod": "Tarjeta",
+      "items": [
+        {
+          "id": 1762104273552,
+          "description": "Monitor 24\" - Monitor LED 24 pulgadas Full HD, HDMI, VGA",
+          "quantity": 1,
+          "price": 450000,
+          "iva": 19,
+          "subtotal": 450000,
+          "ivaAmount": 85500,
+          "total": 535500
+        }
+      ],
+      "subtotal": 450000,
+      "iva": 85500,
+      "discount": 0,
+      "total": 535500,
+      "createdAt": "2025-11-02T17:24:41.130Z"
+    },
+    {
+      "id": "7778",
+      "number": "FV-000002",
+      "date": "2025-11-02",
+      "clientId": "e724",
+      "clientName": "junior",
+      "clientNit": "877888888",
+      "clientAddress": "car 8 sur 456 b 3",
+      "paymentMethod": "Transferencia",
+      "items": [
+        {
+          "id": 1762105008682,
+          "description": "Monitor 24\" - Monitor LED 24 pulgadas Full HD, HDMI, VGA",
+          "quantity": 1,
+          "price": 450000,
+          "iva": 19,
+          "subtotal": 450000,
+          "ivaAmount": 85500,
+          "total": 535500
+        }
+      ],
+      "subtotal": 450000,
+      "iva": 85500,
+      "discount": 0,
+      "total": 535500,
+      "createdAt": "2025-11-02T17:38:00.719Z"
+    },
+    {
+      "id": "6c97",
+      "number": "FV-000003",
+      "date": "2025-11-02",
+      "clientId": "96d2",
+      "clientName": "Allix Dallane Gallo Macias",
+      "clientNit": "1030692746",
+      "clientAddress": "Car 11a sur #47b-46",
+      "paymentMethod": "Tarjeta",
+      "items": [
+        {
+          "id": 1762107225186,
+          "description": "Monitor 24\" - Monitor LED 24 pulgadas Full HD, HDMI, VGA",
+          "quantity": 1,
+          "price": 450000,
+          "iva": 0,
+          "subtotal": 450000,
+          "ivaAmount": 0,
+          "total": 450000
+        }
+      ],
+      "subtotal": 450000,
+      "iva": 0,
+      "discount": 0,
+      "total": 450000,
+      "createdAt": "2025-11-02T18:14:14.788Z"
+    }
+  ]
+}
